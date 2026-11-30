@@ -3114,4 +3114,80 @@ describe("Primo Model >", function() {
       expect(primo.isUnpaywallEnabled()).toEqual(true);
     });
   });
+
+  describe("primo model iconColor customization >", function() {
+    var directToPDFUrl = "https://develop.browzine.com/libraries/XXX/articles/55134408/full-text-file";
+    var articleLinkUrl = "https://develop.browzine.com/libraries/XXX/articles/55134408";
+    var articleRetractionUrl = "https://develop.libkey.io/libraries/1252/10.1155/2019/5730746";
+    var browzineWebLink = "https://browzine.com/libraries/XXX/journals/10292";
+
+    var journalScope = {
+      result: {
+        pnx: {
+          display: {
+            type: ["journal"]
+          },
+
+          addata: {
+            issn: ["0028-4793"]
+          }
+        }
+      }
+    };
+
+    beforeEach(function() {
+      delete browzine.iconColor;
+    });
+
+    afterEach(function() {
+      delete browzine.iconColor;
+    });
+
+    it("should default the icons to #aaaaaa when iconColor is not set", function() {
+      expect(primo.directToPDFTemplate(directToPDFUrl)).toContain("fill='#aaaaaa'");
+      expect(primo.articleLinkTemplate(articleLinkUrl)).toContain("fill='#aaaaaa'");
+      expect(primo.browzineWebLinkTemplate(journalScope, browzineWebLink)).toContain("fill='#aaaaaa'");
+    });
+
+    it("should apply a custom iconColor to the pdf icon", function() {
+      browzine.iconColor = "#2659ab";
+
+      var template = primo.directToPDFTemplate(directToPDFUrl);
+
+      expect(template).toContain("data-icon='pdf-download'");
+      expect(template).toContain("fill='#2659ab'");
+      expect(template).not.toContain("#aaaaaa");
+    });
+
+    it("should apply a custom iconColor to the article link icon", function() {
+      browzine.iconColor = "#2659ab";
+
+      var template = primo.articleLinkTemplate(articleLinkUrl);
+
+      expect(template).toContain("data-icon='article-link'");
+      expect(template).toContain("fill='#2659ab'");
+      expect(template).not.toContain("#aaaaaa");
+    });
+
+    it("should apply a custom iconColor to both the fill and the stroke of the book icon", function() {
+      browzine.iconColor = "#2659ab";
+
+      var template = primo.browzineWebLinkTemplate(journalScope, browzineWebLink);
+
+      expect(template).toContain("data-icon='open-book'");
+      expect(template).toContain("fill='#2659ab'");
+      expect(template).toContain("stroke='#2659ab'");
+      expect(template).not.toContain("#aaaaaa");
+    });
+
+    it("should keep the retraction watch icon red regardless of iconColor", function() {
+      browzine.iconColor = "#2659ab";
+
+      var template = primo.retractionWatchLinkTemplate(articleRetractionUrl);
+
+      expect(template).toContain("data-icon='retraction-watch'");
+      expect(template).toContain("fill='#EB0000'");
+      expect(template).not.toContain("#2659ab");
+    });
+  });
 });
