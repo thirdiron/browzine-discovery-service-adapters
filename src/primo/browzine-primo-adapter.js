@@ -300,6 +300,17 @@ browzine.primo = (function() {
     return problematicJournalArticleNoticeUrl;
   }
 
+  function getProblematicJournalNoticeUrl(scope, data){
+    var problematicJournalNoticeUrl = null;
+
+    if (isJournal(scope)){
+      if(data && data.problematicJournalNoticeUrl) {
+        problematicJournalNoticeUrl = data.problematicJournalNoticeUrl;
+      }
+    }
+    return problematicJournalNoticeUrl;
+  }
+
   function getDocumentDeliveryFulfillmentUrl(scope, data) {
     var documentDeliveryUrl = null;
 
@@ -585,6 +596,10 @@ browzine.primo = (function() {
     return !!problematicJournalArticleNoticeUrl && showProblematicJournal();
   }
 
+  function showProblematicJournalNoticeUI(problematicJournalNoticeUrl){
+    return !!problematicJournalNoticeUrl && showProblematicJournal();
+  }
+
   function showDocumentDeliveryFulfillmentUI(documentDeliveryFulfillmentUrl) {
     return !!documentDeliveryFulfillmentUrl && showDocumentDeliveryFulfillment();
   }
@@ -768,7 +783,7 @@ browzine.primo = (function() {
 
     return template;
   };
-
+  
   function problematicJournalArticleNoticeLinkTemplate(problematicJournalArticleNoticeUrl) {
     var articleLinkUrl = problematicJournalArticleNoticeUrl;
     var linkIcon = getRetractionWatchIconSvg;
@@ -813,6 +828,27 @@ browzine.primo = (function() {
     return template;
   };
 
+function problematicJournalNoticeLinkTemplate(problematicJournalNoticeUrl){
+    var journalLinkUrl = problematicJournalNoticeUrl;
+    var linkIcon = getRetractionWatchIconSvg;
+    var linkIconWidth = "15";
+    var linkIconMarginRight = "1.5px";
+    var journalLinkText = browzine.problematicJournalText || "Problematic Journal";
+
+    var template = "<div class='browzine' style='line-height: 1.4em; margin-right: 4.5em;'>" +
+                      "<a class='browzine-article-link' href='{journalLinkUrl}' target='_blank' onclick='browzine.primo.transition(event, this)'>" +
+                          "{linkIcon} " +
+                          "<span class='browzine-article-link-text'>{journalLinkText}</span> " +
+                          "<md-icon md-svg-icon='primo-ui:open-in-new' class='md-primoExplore-theme' aria-hidden='true' style='height: 15px; width: 15px; min-height: 15px; min-width: 15px; margin-top: -2px;'><svg width='100%' height='100%' viewBox='0 0 24 24' y='504' xmlns='http://www.w3.org/2000/svg' fit='' preserveAspectRatio='xMidYMid meet' focusable='false'><path d='M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z'></path></svg></md-icon>" +
+                      "</a>" +
+                   "</div>";
+
+    template = template.replace(/{journalLinkUrl}/g, journalLinkUrl);
+    template = template.replace(/{journalLinkText}/g, journalLinkText);
+    template = template.replace(/{linkIcon}/g, linkIcon("browzine-article-link-icon", linkIconWidth, linkIconMarginRight));
+
+    return template;
+  }
 
   function browzineWebLinkTemplate(scope, browzineWebLink) {
     var browzineWebLinkText = "";
@@ -1076,6 +1112,7 @@ browzine.primo = (function() {
         var articleRetractionUrl = getArticleRetractionUrl(scope, data);
         var articleEocNoticeUrl = getArticleEOCNoticeUrl(scope, data);
         var problematicJournalArticleNoticeUrl = getProblematicJournalArticleNoticeUrl(scope, data);
+        var problematicJournalNoticeUrl = getProblematicJournalNoticeUrl(scope, data);
         var documentDeliveryFulfillmentUrl = getDocumentDeliveryFulfillmentUrl(scope, data);
 
         var element = getElement(scope);
@@ -1129,6 +1166,11 @@ browzine.primo = (function() {
 
         if (browzineWebLink && browzineEnabled && isJournal(scope) && showJournalBrowZineWebLinkText()) {
           var template = browzineWebLinkTemplate(scope, browzineWebLink);
+          element.append(template);
+        }
+
+        if (browzineWebLink && browzineEnabled && isJournal(scope) && showJournalBrowZineWebLinkText() && showProblematicJournal && showProblematicJournalNoticeUI(problematicJournalNoticeUrl)){
+          var template = problematicJournalNoticeLinkTemplate(problematicJournalNoticeUrl);
           element.append(template);
         }
 
@@ -1299,6 +1341,7 @@ browzine.primo = (function() {
     getArticleLinkUrl: getArticleLinkUrl,
     getArticleRetractionUrl: getArticleRetractionUrl,
     getArticleEOCNoticeUrl: getArticleEOCNoticeUrl,
+    getProblematicJournalNoticeUrl: getProblematicJournalNoticeUrl,
     isUnknownVersion: isUnknownVersion,
     isTrustedRepository: isTrustedRepository,
     getUnpaywallArticlePDFUrl: getUnpaywallArticlePDFUrl,
@@ -1314,6 +1357,7 @@ browzine.primo = (function() {
     showRetractionWatch: showRetractionWatch,
     showExpressionOfConcern: showExpressionOfConcern,
     showProblematicJournal: showProblematicJournal,
+    showProblematicJournalNoticeUI: showProblematicJournalNoticeUI,
     showFormatChoice: showFormatChoice,
     showLinkResolverLink: showLinkResolverLink,
     showDocumentDeliveryFulfillment: showDocumentDeliveryFulfillment,
@@ -1324,6 +1368,7 @@ browzine.primo = (function() {
     retractionWatchLinkTemplate: retractionWatchLinkTemplate,
     eocLinkTemplate: eocLinkTemplate,
     browzineWebLinkTemplate: browzineWebLinkTemplate,
+    problematicJournalNoticeLinkTemplate: problematicJournalNoticeLinkTemplate,
     unpaywallArticlePDFTemplate: unpaywallArticlePDFTemplate,
     unpaywallArticleLinkTemplate: unpaywallArticleLinkTemplate,
     unpaywallManuscriptPDFTemplate: unpaywallManuscriptPDFTemplate,
