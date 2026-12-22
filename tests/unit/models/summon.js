@@ -841,6 +841,49 @@ describe("Summon Model >", function() {
     });
   });
 
+  describe("summon model getProblematicJournalNoticeUrl method >", function() {
+    it("should return a problematic journal notice url for journal search results", function() {
+      var scope = {
+        document: {
+          content_type: "Journal",
+          issns: ["0028-4793"]
+        }
+      };
+
+      journalResponse.data[0].problematicJournalNoticeUrl = "https://develop.libkey.io/libraries/XXXX/journals/10292/problematic";
+      var data = summon.getData(journalResponse);
+
+      expect(summon.getProblematicJournalNoticeUrl(scope, data)).toEqual("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic");
+    });
+
+    it("should not return a problematic journal notice url for article search results", function() {
+      var scope = {
+        document: {
+          content_type: "Journal Article",
+          dois: ["10.1136/bmj.h2575"]
+        }
+      };
+
+      var data = summon.getData(articleResponse);
+      data.problematicJournalNoticeUrl = "https://develop.libkey.io/libraries/XXXX/journals/10292/problematic";
+
+      expect(summon.getProblematicJournalNoticeUrl(scope, data)).toBeNull();
+    });
+
+    it("should return null when the journal has no problematic journal notice url", function() {
+      var scope = {
+        document: {
+          content_type: "Journal",
+          issns: ["0028-4793"]
+        }
+      };
+
+      var data = summon.getData(journalResponse);
+
+      expect(summon.getProblematicJournalNoticeUrl(scope, data)).toBeNull();
+    });
+  });
+
   describe("summon model isTrustedRepository method >", function() {
     it("should expect non nih.gov and non europepmc.org repositories to be untrusted", function() {
       var response = {
@@ -2276,6 +2319,33 @@ describe("Summon Model >", function() {
       $template.innerHTML = template;
 
       expect($template.innerText).toContain("I got the tea right here");
+    });
+  });
+
+  describe("summon model problematicJournalNoticeLinkTemplate method >", function() {
+    afterEach(function() {
+      delete browzine.problematicJournalWording;
+      delete browzine.problematicJournalText;
+    });
+
+    it("should build a problematic journal notice template", function() {
+      var template = summon.problematicJournalNoticeLinkTemplate("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic");
+
+      expect(template).toContain("Problematic Journal");
+      expect(template).toContain("More Info");
+      expect(template).toContain("href='https://develop.libkey.io/libraries/XXXX/journals/10292/problematic'");
+      expect(template).toContain("target='_blank'");
+      expect(template).toContain("browzine.summon.transition(event, this)");
+    });
+
+    it("should apply the problematicJournalWording and problematicJournalText config properties", function() {
+      browzine.problematicJournalWording = "This Might Be Problematic";
+      browzine.problematicJournalText = "Even More Info";
+
+      var template = summon.problematicJournalNoticeLinkTemplate("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic");
+
+      expect(template).toContain("This Might Be Problematic");
+      expect(template).toContain("Even More Info");
     });
   });
 
