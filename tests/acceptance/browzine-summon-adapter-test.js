@@ -183,6 +183,131 @@ describe("BrowZine Summon Adapter >", function() {
         expect(template.length).toEqual(0);
       });
     });
+
+    describe("search results journal with a problematic journal notice >", function() {
+      function setupJournalDocumentSummary() {
+        documentSummary = $("<div class='documentSummary' document-summary><div class='coverImage'><img src=''/></div><div class='summary docFooter'><div class='availability documentSummaryAvailability availabilityContent ng-scope'></div></div></div>");
+
+        inject(function ($compile, $rootScope) {
+          $scope = $rootScope.$new();
+
+          $scope.document = {
+            content_type: "Journal",
+            issns: ["0028-4793"]
+          };
+
+          documentSummary = $compile(documentSummary)($scope);
+        });
+
+        jasmine.Ajax.install();
+
+        summon.adapter(documentSummary);
+
+        var request = jasmine.Ajax.requests.mostRecent();
+
+        request.respondWith({
+          status: 200,
+          contentType: "application/json",
+          response: JSON.stringify({
+            "data": [{
+              "id": 10292,
+              "type": "journals",
+              "title": "New England Journal of Medicine (NEJM)",
+              "issn": "00284793",
+              "sjrValue": 14.619,
+              "coverImageUrl": "https://assets.thirdiron.com/images/covers/0028-4793.png",
+              "browzineEnabled": true,
+              "browzineWebLink": "https://browzine.com/libraries/XXX/journals/10292",
+              "problematicJournalNoticeUrl": "https://develop.libkey.io/libraries/XXXX/journals/10292/problematic"
+            }]
+          })
+        });
+
+        expect(request.url).toMatch(/search\?issns=00284793/);
+        expect(request.method).toBe('GET');
+      }
+
+      describe("problematic journal enabled >", function() {
+        beforeEach(function() {
+          summon = browzine.summon;
+          setupJournalDocumentSummary();
+        });
+
+        afterEach(function() {
+          jasmine.Ajax.uninstall();
+        });
+
+        it("should show both the browzine web link and the problematic journal notice link", function() {
+          var template = documentSummary.find(".browzine");
+
+          expect(template).toBeDefined();
+
+          expect(template.text().trim()).toContain("View the Journal Browse Now");
+          expect(template.text().trim()).toContain("Problematic Journal More Info");
+
+          expect(template.find("a.browzine-web-link").attr("href")).toEqual("https://browzine.com/libraries/XXX/journals/10292");
+
+          expect(template.find("a.browzine-article-link").attr("href")).toEqual("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic");
+          expect(template.find("a.browzine-article-link").attr("target")).toEqual("_blank");
+        });
+
+        it("should place the problematic journal notice after the browzine web link", function() {
+          var links = documentSummary.find(".documentSummaryAvailability > .browzine");
+
+          expect(links.length).toEqual(2);
+          expect($(links[0]).find("a.browzine-web-link").length).toEqual(1);
+          expect($(links[1]).find("a.browzine-article-link").length).toEqual(1);
+        });
+
+        it("should open a new window when the problematic journal notice link is clicked", function() {
+          spyOn(window, "open");
+          documentSummary.find(".browzine .browzine-article-link").click();
+          expect(window.open).toHaveBeenCalledWith("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic", "_blank");
+        });
+      });
+
+      describe("problematic journal with customized wording >", function() {
+        beforeEach(function() {
+          summon = browzine.summon;
+          browzine.problematicJournalWording = "This Might Be Problematic";
+          browzine.problematicJournalText = "Even More Info";
+          setupJournalDocumentSummary();
+        });
+
+        afterEach(function() {
+          delete browzine.problematicJournalWording;
+          delete browzine.problematicJournalText;
+          jasmine.Ajax.uninstall();
+        });
+
+        it("should use the customized problematic journal wording and text", function() {
+          var template = documentSummary.find(".browzine");
+
+          expect(template.text().trim()).toContain("This Might Be Problematic Even More Info");
+        });
+      });
+
+      describe("problematic journal disabled >", function() {
+        beforeEach(function() {
+          summon = browzine.summon;
+          browzine.problematicJournalEnabled = false;
+          setupJournalDocumentSummary();
+        });
+
+        afterEach(function() {
+          delete browzine.problematicJournalEnabled;
+          jasmine.Ajax.uninstall();
+        });
+
+        it("should show the browzine web link but not the problematic journal notice link", function() {
+          var template = documentSummary.find(".browzine");
+
+          expect(template.text().trim()).toContain("View the Journal Browse Now");
+          expect(template.text().trim()).not.toContain("Problematic Journal");
+          expect(template.find("a.browzine-article-link").length).toEqual(0);
+        });
+      });
+    });
   });
 
   describe("search results article >", function() {
