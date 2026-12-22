@@ -386,6 +386,35 @@ describe("BrowZine Primo Adapter >", function () {
           searchResult.find(".browzine .browzine-article-link").click();
           expect(window.open).toHaveBeenCalledWith("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic", "_blank");
         });
+
+        it("should place the problematic journal notice after the browzine web link", function () {
+          var links = searchResult.children(".browzine");
+
+          expect(links.length).toEqual(2);
+          expect($(links[0]).find("a.browzine-web-link").length).toEqual(1);
+          expect($(links[1]).find("a.browzine-article-link").length).toEqual(1);
+        });
+      });
+
+      describe("problematic journal with customized text >", function () {
+        beforeEach(function () {
+          primo = browzine.primo;
+          browzine.problematicJournalText = "Perhaps this is a Problematic Journal";
+          setupJournalSearchResult();
+        });
+
+        afterEach(function () {
+          delete browzine.problematicJournalText;
+          jasmine.Ajax.uninstall();
+        });
+
+        it("should use the customized problematic journal text", function () {
+          var template = searchResult.find(".browzine");
+
+          expect(template.text().trim()).toContain("View Journal Contents");
+          expect(template.text().trim()).toContain("Perhaps this is a Problematic Journal");
+          expect(template.find("a.browzine-article-link").attr("href")).toEqual("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic");
+        });
       });
 
       describe("problematic journal disabled >", function () {

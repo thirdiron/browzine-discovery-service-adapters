@@ -1169,7 +1169,7 @@ function problematicJournalNoticeLinkTemplate(problematicJournalNoticeUrl){
           element.append(template);
         }
 
-        if (browzineWebLink && browzineEnabled && isJournal(scope) && showJournalBrowZineWebLinkText() && showProblematicJournal() && showProblematicJournalNoticeUI(problematicJournalNoticeUrl)){
+        if (browzineWebLink && browzineEnabled && isJournal(scope) && showJournalBrowZineWebLinkText() && showProblematicJournalNoticeUI(problematicJournalNoticeUrl)){
           var template = problematicJournalNoticeLinkTemplate(problematicJournalNoticeUrl);
           element.append(template);
         }
