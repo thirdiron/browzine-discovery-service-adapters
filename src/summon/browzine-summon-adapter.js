@@ -288,6 +288,18 @@ browzine.summon = (function() {
     return problematicJournalArticleNoticeUrl;
   }
 
+  function getProblematicJournalNoticeUrl(scope, data) {
+    var problematicJournalNoticeUrl = null;
+
+    if (isJournal(scope)) {
+      if (data && data.problematicJournalNoticeUrl) {
+        problematicJournalNoticeUrl = data.problematicJournalNoticeUrl;
+      }
+    }
+
+    return problematicJournalNoticeUrl;
+  }
+
   function getDocumentDeliveryFulfillmentUrl(scope, data) {
     var documentDeliveryFulfillmentUrl = null;
 
@@ -607,6 +619,10 @@ browzine.summon = (function() {
     return !!problematicJournalArticleNoticeUrl && showProblematicJournal();
   }
 
+  function showProblematicJournalNoticeUI(problematicJournalNoticeUrl) {
+    return !!problematicJournalNoticeUrl && showProblematicJournal();
+  }
+
   function showDocumentDeliveryFulfillmentUI(documentDeliveryFulfillmentUrl) {
     return !!documentDeliveryFulfillmentUrl && showDocumentDeliveryFulfillment();
   }
@@ -766,6 +782,26 @@ browzine.summon = (function() {
     template = template.replace(/{articleLinkTextWording}/g, articleLinkTextWording);
     template = template.replace(/{articleLinkUrl}/g, articleLinkUrl);
     template = template.replace(/{articleLinkText}/g, articleLinkText);
+    template = template.replace(/{paperIcon}/g, paperIcon);
+
+    return template;
+  };
+
+  function problematicJournalNoticeLinkTemplate(problematicJournalNoticeUrl) {
+    var journalLinkUrl = problematicJournalNoticeUrl;
+    var paperIcon = getRetractionWatchIconSvg();
+
+    var journalLinkTextWording = browzine.problematicJournalWording || "Problematic Journal";
+    var journalLinkText = browzine.problematicJournalText || "More Info";
+
+    var template = "<div class='browzine'>" +
+      "<span class='contentType' style='margin-right: 4.5px;'>{journalLinkTextWording}</span>" +
+      "<a class='browzine-article-link summonBtn customPrimaryLink' href='{journalLinkUrl}' target='_blank' onclick='browzine.summon.transition(event, this)'>{paperIcon}<span style='margin-left: 0px;'>{journalLinkText}</span></a>" +
+    "</div>";
+
+    template = template.replace(/{journalLinkTextWording}/g, journalLinkTextWording);
+    template = template.replace(/{journalLinkUrl}/g, journalLinkUrl);
+    template = template.replace(/{journalLinkText}/g, journalLinkText);
     template = template.replace(/{paperIcon}/g, paperIcon);
 
     return template;
@@ -1063,6 +1099,7 @@ browzine.summon = (function() {
         var articleRetractionUrl = getArticleRetractionUrl(scope, data);
         var articleEocNoticeUrl = getArticleEOCNoticeUrl(scope, data);
         var problematicJournalArticleNoticeUrl = getProblematicJournalArticleNoticeUrl(scope, data);
+        var problematicJournalNoticeUrl = getProblematicJournalNoticeUrl(scope, data);
         var documentDeliveryFulfillmentUrl = getDocumentDeliveryFulfillmentUrl(scope, data);
         var unpaywallUsable = getUnpaywallUsable(scope, data);
 
@@ -1113,6 +1150,11 @@ browzine.summon = (function() {
 
         if (browzineWebLink && browzineEnabled && isJournal(scope) && showJournalBrowZineWebLinkText()) {
           var template = browzineWebLinkTemplate(scope, browzineWebLink);
+          $(documentSummary).find(".docFooter .documentSummaryAvailability").append(template);
+        }
+
+        if (browzineWebLink && browzineEnabled && isJournal(scope) && showJournalBrowZineWebLinkText() && showProblematicJournalNoticeUI(problematicJournalNoticeUrl)) {
+          var template = problematicJournalNoticeLinkTemplate(problematicJournalNoticeUrl);
           $(documentSummary).find(".docFooter .documentSummaryAvailability").append(template);
         }
 
@@ -1260,6 +1302,7 @@ browzine.summon = (function() {
     getArticleLinkUrl: getArticleLinkUrl,
     getArticleRetractionUrl: getArticleRetractionUrl,
     getArticleEOCNoticeUrl: getArticleEOCNoticeUrl,
+    getProblematicJournalNoticeUrl: getProblematicJournalNoticeUrl,
     isUnknownVersion: isUnknownVersion,
     isTrustedRepository: isTrustedRepository,
     getUnpaywallArticlePDFUrl: getUnpaywallArticlePDFUrl,
@@ -1276,6 +1319,7 @@ browzine.summon = (function() {
     showRetractionWatch: showRetractionWatch,
     showExpressionOfConcern: showExpressionOfConcern,
     showProblematicJournal: showProblematicJournal,
+    showProblematicJournalNoticeUI: showProblematicJournalNoticeUI,
     showFormatChoice: showFormatChoice,
     showLinkResolverLink: showLinkResolverLink,
     showDocumentDeliveryFulfillment: showDocumentDeliveryFulfillment,
@@ -1287,6 +1331,7 @@ browzine.summon = (function() {
     articleLinkTemplate: articleLinkTemplate,
     retractionWatchLinkTemplate: retractionWatchLinkTemplate,
     eocLinkTemplate: eocLinkTemplate,
+    problematicJournalNoticeLinkTemplate: problematicJournalNoticeLinkTemplate,
     unpaywallArticlePDFTemplate: unpaywallArticlePDFTemplate,
     unpaywallArticleLinkTemplate: unpaywallArticleLinkTemplate,
     unpaywallManuscriptPDFTemplate: unpaywallManuscriptPDFTemplate,

@@ -297,6 +297,147 @@ describe("BrowZine Primo Adapter >", function () {
         });
       });
     });
+
+    describe("search results journal with a problematic journal notice >", function () {
+      function setupJournalSearchResult() {
+        searchResult = $("<div class='list-item-wrapper'><prm-brief-result-container><div class='result-item-image'><prm-search-result-thumbnail-container><img class='main-img fan-img-1' src=''/><img class='main-img fan-img-2' src=''/><img class='main-img fan-img-3' src=''/></prm-search-result-thumbnail-container></div><div class='result-item-text'><prm-search-result-availability-line></prm-search-result-availability-line></div></prm-brief-result-container></div>");
+
+        inject(function ($compile, $rootScope) {
+          $scope = $rootScope.$new();
+
+          $scope = {
+            $parent: {
+              $ctrl: {
+                result: {
+                  pnx: {
+                    display: {
+                      type: ["journal"]
+                    },
+
+                    addata: {
+                      issn: ["0028-4793"]
+                    }
+                  }
+                }
+              }
+            }
+          };
+
+          searchResult = $compile(searchResult)($scope);
+        });
+
+        $scope.$parent.$ctrl.$element = searchResult;
+
+        jasmine.Ajax.install();
+
+        primo.searchResult($scope);
+
+        var request = jasmine.Ajax.requests.mostRecent();
+
+        request.respondWith({
+          status: 200,
+          contentType: "application/json",
+          response: JSON.stringify({
+            "data": [{
+              "id": 10292,
+              "type": "journals",
+              "title": "New England Journal of Medicine (NEJM)",
+              "issn": "00284793",
+              "sjrValue": 14.619,
+              "coverImageUrl": "https://assets.thirdiron.com/images/covers/0028-4793.png",
+              "browzineEnabled": true,
+              "browzineWebLink": "https://browzine.com/libraries/XXX/journals/10292",
+              "problematicJournalNoticeUrl": "https://develop.libkey.io/libraries/XXXX/journals/10292/problematic"
+            }]
+          })
+        });
+
+        expect(request.url).toMatch(/search\?issns=00284793/);
+        expect(request.method).toBe('GET');
+      }
+
+      describe("problematic journal enabled >", function () {
+        beforeEach(function () {
+          primo = browzine.primo;
+          setupJournalSearchResult();
+        });
+
+        afterEach(function () {
+          jasmine.Ajax.uninstall();
+        });
+
+        it("should show both the browzine web link and the problematic journal notice link", function () {
+          var template = searchResult.find(".browzine");
+
+          expect(template).toBeDefined();
+
+          expect(template.text().trim()).toContain("View Journal Contents");
+          expect(template.text().trim()).toContain("Problematic Journal");
+
+          expect(template.find("a.browzine-web-link").attr("href")).toEqual("https://browzine.com/libraries/XXX/journals/10292");
+
+          expect(template.find("a.browzine-article-link").attr("href")).toEqual("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic");
+          expect(template.find("a.browzine-article-link").attr("target")).toEqual("_blank");
+          expect(template.find("svg.browzine-article-link-icon").attr("data-icon")).toEqual("retraction-watch");
+        });
+
+        it("should open a new window when the problematic journal notice link is clicked", function () {
+          spyOn(window, "open");
+          searchResult.find(".browzine .browzine-article-link").click();
+          expect(window.open).toHaveBeenCalledWith("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic", "_blank");
+        });
+
+        it("should place the problematic journal notice after the browzine web link", function () {
+          var links = searchResult.children(".browzine");
+
+          expect(links.length).toEqual(2);
+          expect($(links[0]).find("a.browzine-web-link").length).toEqual(1);
+          expect($(links[1]).find("a.browzine-article-link").length).toEqual(1);
+        });
+      });
+
+      describe("problematic journal with customized text >", function () {
+        beforeEach(function () {
+          primo = browzine.primo;
+          browzine.problematicJournalText = "Perhaps this is a Problematic Journal";
+          setupJournalSearchResult();
+        });
+
+        afterEach(function () {
+          delete browzine.problematicJournalText;
+          jasmine.Ajax.uninstall();
+        });
+
+        it("should use the customized problematic journal text", function () {
+          var template = searchResult.find(".browzine");
+
+          expect(template.text().trim()).toContain("View Journal Contents");
+          expect(template.text().trim()).toContain("Perhaps this is a Problematic Journal");
+          expect(template.find("a.browzine-article-link").attr("href")).toEqual("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic");
+        });
+      });
+
+      describe("problematic journal disabled >", function () {
+        beforeEach(function () {
+          primo = browzine.primo;
+          browzine.problematicJournalEnabled = false;
+          setupJournalSearchResult();
+        });
+
+        afterEach(function () {
+          delete browzine.problematicJournalEnabled;
+          jasmine.Ajax.uninstall();
+        });
+
+        it("should show the browzine web link but not the problematic journal notice link", function () {
+          var template = searchResult.find(".browzine");
+
+          expect(template.text().trim()).toContain("View Journal Contents");
+          expect(template.text().trim()).not.toContain("Problematic Journal");
+          expect(template.find("a.browzine-article-link").length).toEqual(0);
+        });
+      });
+    });
   });
 
   describe("search results article >", function () {
