@@ -1436,6 +1436,32 @@ describe("Primo Model >", function() {
     });
   })
 
+  describe("primo model getProblematicJournalNoticeUrl method >", function () {
+    it("should return a problematic journal notice url for journal search results", function () {
+      var scope = { result: { pnx: { display: { type: ["journal"] }, addata: { issn: ["0028-4793"] } } } };
+      journalResponse.data[0].problematicJournalNoticeUrl = "https://develop.libkey.io/libraries/XXXX/journals/10292/problematic";
+
+      var data = primo.getData(journalResponse);
+
+      expect(primo.getProblematicJournalNoticeUrl(scope, data)).toEqual("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic");
+    });
+
+    it("should not return a problematic journal notice url for article search results", function () {
+      var scope = { result: { pnx: { display: { type: ["article"] }, addata: { issn: ["0028-4793"], doi: ["10.1136/bmj.h2575"] } } } };
+      var data = primo.getData(articleResponse);
+      data.problematicJournalNoticeUrl = "https://develop.libkey.io/libraries/XXXX/journals/10292/problematic";
+
+      expect(primo.getProblematicJournalNoticeUrl(scope, data)).toBeNull();
+    });
+
+    it("should return null when the journal has no problematic journal notice url", function () {
+      var scope = { result: { pnx: { display: { type: ["journal"] }, addata: { issn: ["0028-4793"] } } } };
+      var data = primo.getData(journalResponse);
+
+      expect(primo.getProblematicJournalNoticeUrl(scope, data)).toBeNull();
+    });
+  });
+
   describe("primo model isTrustedRepository method >", function() {
     it("should expect non nih.gov and non europepmc.org repositories to be untrusted", function() {
       var response = {
@@ -2663,6 +2689,29 @@ describe("Primo Model >", function() {
       var template = primo.retractionWatchLinkTemplate(articleRetractionUrl);
 
       expect(template).toContain("Retracted Article (DO NOT REFERENCE)");
+    });
+  });
+
+  describe("primo model problematicJournalNoticeLinkTemplate method >", function () {
+    afterEach(function () {
+      delete browzine.problematicJournalText;
+    });
+
+    it("should build a problematic journal notice template", function () {
+      var template = primo.problematicJournalNoticeLinkTemplate("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic");
+
+      expect(template).toContain("Problematic Journal");
+      expect(template).toContain("href='https://develop.libkey.io/libraries/XXXX/journals/10292/problematic'");
+      expect(template).toContain("data-icon='retraction-watch'");
+      expect(template).toContain("target='_blank'");
+    });
+
+    it("should apply the problematicJournalText config property", function () {
+      browzine.problematicJournalText = "Perhaps this is a Problematic Journal";
+
+      var template = primo.problematicJournalNoticeLinkTemplate("https://develop.libkey.io/libraries/XXXX/journals/10292/problematic");
+
+      expect(template).toContain("Perhaps this is a Problematic Journal");
     });
   });
 
